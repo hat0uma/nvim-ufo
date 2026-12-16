@@ -155,9 +155,14 @@ end
 local function getCpatureMatchesRecursively(bufnr, parser)
     local noQuery = true
     local res = {}
+    local foldsByLang = {}
     parser:for_each_tree(function(tree, langTree)
         local lang = langTree:lang()
-        local has_folds = #get_query_files(lang, 'folds', nil) > 0
+        local has_folds = foldsByLang[lang]
+        if has_folds == nil then
+            has_folds = #get_query_files(lang, 'folds', nil) > 0
+            foldsByLang[lang] = has_folds
+        end
         if has_folds then
             noQuery = false
             getFoldMatches(res, bufnr, parser, tree:root(), lang)
